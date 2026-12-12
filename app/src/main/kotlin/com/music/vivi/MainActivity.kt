@@ -417,7 +417,8 @@ class MainActivity : ComponentActivity() {
                         .align(androidx.compose.ui.Alignment.TopEnd)
                         .windowInsetsPadding(WindowInsets.statusBars)
                         .padding(top = 56.dp, end = 12.dp),
-                    containerColor = if (clipSec > 0) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+                    containerColor = if (clipSec > 0) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant)
+            
                 ) {
                     Text(
                         text = if (clipSec == 0) "✂️ Off" else "✂️ ${clipSec}s",
