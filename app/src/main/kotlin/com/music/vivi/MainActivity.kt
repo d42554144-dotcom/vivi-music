@@ -4,6 +4,8 @@
  */
 
 package com.music.vivi
+import com.music.vivi.playback.BestPartManager
+import androidx.compose.ui.unit.dp
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -283,6 +285,8 @@ class MainActivity : ComponentActivity() {
                     Timber.tag("MainActivity").d("PlayerConnection created successfully")
                     // Connect Listen Together manager to player
                     listenTogetherManager.setPlayerConnection(playerConnection)
+                    lifecycleScope.launch { BestPartManager.monitorPlayer(playerConnection!!.player) }
+                
                 } catch (e: Exception) {
                     Timber.tag("MainActivity").e(e, "Failed to create PlayerConnection")
                     // Retry after a delay of 500ms
@@ -398,15 +402,39 @@ class MainActivity : ComponentActivity() {
                 }
         }
 
-        setContent {
-            vivimusicApp(
-                playerConnection = playerConnection,
-                database = database,
-                downloadUtil = downloadUtil,
-                syncUtils = syncUtils,
-            )
-        }
-    }
+                setContent {
+            Box(modifier = Modifier.fillMaxSize()) {
+                vivimusicApp(
+                    playerConnection = playerConnection,
+                    database = database,
+                    downloadUtil = downloadUtil,
+                    syncUtils = syncUtils,
+                )
+                val clipSec = BestPartManager.clipDurationSec
+                androidx.compose.material3.SmallFloatingActionButton(
+                    onClick = { BestPartManager.toggleMode() },
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.TopEnd)
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(top = 56.dp, end = 12.dp),
+                    containerColor = if (clipSec > 0) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        text = if (clipSec == 0) "✂️ Off" else "✂️ ${clipSec}s",
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    )
+                }
+            }
+                }
+                
+            
+    
+            
+                
+    
+            
+        
+    
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     @OptIn(ExperimentalMaterial3Api::class)
